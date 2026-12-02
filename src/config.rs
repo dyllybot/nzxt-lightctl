@@ -6,7 +6,7 @@ use std::path::PathBuf;
 use serde::{Deserialize, Serialize};
 
 use crate::colors;
-use crate::protocol::Color;
+use crate::protocol::{Color, MAX_BRIGHTNESS};
 use crate::variants::Variant;
 
 #[derive(Debug, Serialize, Deserialize)]
@@ -14,6 +14,8 @@ pub struct Config {
     pub mode: String,
     #[serde(default)]
     pub color: Option<String>,
+    #[serde(default)]
+    pub brightness: Option<u8>,
     #[serde(default)]
     pub zones: Option<HashMap<String, String>>,
 }
@@ -23,6 +25,7 @@ impl Config {
         Config {
             mode: "solid".into(),
             color: Some(color.into()),
+            brightness: None,
             zones: None,
         }
     }
@@ -31,6 +34,7 @@ impl Config {
         Config {
             mode: "rainbow".into(),
             color: None,
+            brightness: None,
             zones: None,
         }
     }
@@ -39,6 +43,7 @@ impl Config {
         Config {
             mode: "off".into(),
             color: None,
+            brightness: None,
             zones: None,
         }
     }
@@ -47,6 +52,7 @@ impl Config {
         Config {
             mode: "per-zone".into(),
             color: None,
+            brightness: None,
             zones: Some(zone_colors),
         }
     }
@@ -57,7 +63,7 @@ fn config_path() -> PathBuf {
     dir.join("config.toml")
 }
 
-fn dirs_fallback() -> PathBuf {
+pub(crate) fn dirs_fallback() -> PathBuf {
     if let Ok(xdg) = std::env::var("XDG_CONFIG_HOME") {
         PathBuf::from(xdg).join("nzxt-lightctl")
     } else if let Ok(home) = std::env::var("HOME") {
@@ -75,9 +81,17 @@ pub fn load() -> io::Result<Config> {
             format!("Cannot read config at {}: {e}", path.display()),
         )
     })?;
-    let config: Config = toml::from_str(&content).map_err(|e| {
-        io::Error::new(io::ErrorKind::InvalidData, format!("Invalid config: {e}"))
-    })?;
+    let config: Config = toml::from_str(&content)
+        .map_err(|e| io::Error::new(io::ErrorKind::InvalidData, format!("Invalid config: {e}")))?;
+    if config
+        .brightness
+        .is_some_and(|level| level > MAX_BRIGHTNESS)
+    {
+        return Err(io::Error::new(
+            io::ErrorKind::InvalidData,
+            format!("Brightness must be between 0 and {MAX_BRIGHTNESS}"),
+        ));
+    }
     Ok(config)
 }
 

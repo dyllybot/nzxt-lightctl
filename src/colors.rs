@@ -28,7 +28,7 @@ pub fn resolve_color(input: &str) -> Result<Color, String> {
     }
 
     let hex = lower.strip_prefix('#').unwrap_or(&lower);
-    if hex.len() != 6 {
+    if hex.len() != 6 || !hex.is_ascii() {
         return Err(format!(
             "Unknown color '{input}'. Use a hex code (ff0000) or name: {}",
             list_names()

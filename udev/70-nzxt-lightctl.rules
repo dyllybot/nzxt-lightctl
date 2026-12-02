@@ -1,0 +1,3 @@
+# Match the USB device and its LED interface in separate rules: they are different parents.
+SUBSYSTEM=="hidraw", ATTRS{idVendor}=="1e71", ATTRS{idProduct}=="210[3-8]|2137", ENV{.NZXT_LIGHTCTL}="1"
+ENV{.NZXT_LIGHTCTL}=="1", ATTRS{bInterfaceNumber}=="01", TAG+="uaccess"

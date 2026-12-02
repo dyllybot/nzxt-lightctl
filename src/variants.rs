@@ -34,6 +34,17 @@ const TKL_ZONE_LABELS: &[&str] = &[
     "7: arrows       - Arrow keys area",
 ];
 
+const MINITKL_ZONE_LABELS: &[&str] = &[
+    TKL_ZONE_LABELS[0],
+    TKL_ZONE_LABELS[1],
+    TKL_ZONE_LABELS[2],
+    TKL_ZONE_LABELS[3],
+    TKL_ZONE_LABELS[4],
+    TKL_ZONE_LABELS[5],
+    "6: nav-cluster  - F13, NZXT, navigation keys",
+    TKL_ZONE_LABELS[7],
+];
+
 // Full-size: 10 zones (all internal indices used)
 const FULL_ZONE_NAMES: &[&str] = &[
     "esc-row",
@@ -100,7 +111,7 @@ pub const VARIANTS: &[Variant] = &[
         pid: 0x2105,
         zone_count: 8,
         zone_names: TKL_ZONE_NAMES,
-        zone_labels: TKL_ZONE_LABELS,
+        zone_labels: MINITKL_ZONE_LABELS,
         mapping_byte: 0x01,
     },
     Variant {
@@ -108,7 +119,7 @@ pub const VARIANTS: &[Variant] = &[
         pid: 0x2108,
         zone_count: 8,
         zone_names: TKL_ZONE_NAMES,
-        zone_labels: TKL_ZONE_LABELS,
+        zone_labels: MINITKL_ZONE_LABELS,
         mapping_byte: 0x03,
     },
     // ── NZXT Function 2 (2023–2024) ───────────────────────────────────────────
@@ -138,6 +149,10 @@ pub const USER_TO_INTERNAL_TKL: &[usize] = &[0, 1, 9, 2, 3, 8, 7, 6];
 pub const USER_TO_INTERNAL_FULL: &[usize] = &[0, 1, 9, 2, 3, 8, 7, 6, 4, 5];
 
 impl Variant {
+    pub fn is_function_minitkl(&self) -> bool {
+        matches!(self.pid, 0x2105 | 0x2108)
+    }
+
     pub fn user_to_internal(&self) -> &'static [usize] {
         if self.zone_count == 10 {
             USER_TO_INTERNAL_FULL
